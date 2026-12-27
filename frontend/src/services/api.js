@@ -1,6 +1,6 @@
 import axios from 'axios';
 
-const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || '';
+const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL || '').trim().replace(/\/+$/, '');
 const API_KEY_STORAGE = 'phishguard_analyst_api_key';
 
 export function getStoredApiKey() {
@@ -33,7 +33,7 @@ export function clearStoredApiKey() {
 
 const apiClient = axios.create({
   baseURL: API_BASE_URL,
-  timeout: 15000,
+  timeout: 60000,
   headers: {
     'Content-Type': 'application/json',
     Accept: 'application/json',
@@ -93,10 +93,22 @@ export function extractApiError(err) {
     if (typeof detail === 'string') return detail;
     if (Array.isArray(detail) && detail[0]?.msg) return detail[0].msg;
   }
-  if (err?.code === 'ERR_NETWORK') {
-    return 'Unable to reach the PhishGuard backend API. Ensure the FastAPI server is running on port 8000.';
+  const status = err?.response?.status;
+  if (status === 404 || status === 405) {
+    return `Backend endpoint not found (HTTP ${status}). Verify VITE_API_BASE_URL points to your Render backend and redeploy Vercel.`;
   }
-  return 'An unexpected error occurred while processing your request.';
+  if (status === 502 || status === 503 || status === 504) {
+    return `Backend server is starting up or unavailable (HTTP ${status}). Wait 30 seconds and try again.`;
+  }
+  if (err?.code === 'ECONNABORTED') {
+    return 'Request timed out while waiting for the backend server to wake up. Please try again.';
+  }
+  if (err?.code === 'ERR_NETWORK') {
+    return 'Unable to reach the PhishGuard backend API. Check that the backend is running and CORS allows this site.';
+  }
+  return status
+    ? `Request failed with HTTP ${status}.`
+    : 'An unexpected error occurred while processing your request.';
 }
 
 export async function verifyApiKey(apiKey) {
