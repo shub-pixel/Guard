@@ -231,6 +231,8 @@ WEIGHTS: dict[str, int] = {
     "ephemeral_tunnel_host": 35,
     "shared_hosting_domain": 20,
     "suspicious_path_lure": 10,
+    "nested_redirect_url": 20,
+    "non_standard_port": 15,
 }
 
 _HEX_ENCODING_RE = re.compile(r"%[0-9a-fA-F]{2}")
@@ -445,6 +447,15 @@ def detect_suspicious_path_lure(path: str) -> str | None:
     return None
 
 
+_NESTED_URL_RE = re.compile(r"(?:https?://|https?%3a%2f%2f)", re.I)
+
+
+def detect_nested_redirect_url(query: str, fragment: str) -> bool:
+    """Return True if query or fragment embeds another HTTP/HTTPS URL (open-redirect wrapper)."""
+    combined = f"{query or ''} {fragment or ''}"
+    return bool(_NESTED_URL_RE.search(combined))
+
+
 def detect_punycode(hostname: str) -> bool:
     """Return True if any hostname label uses IDN Punycode (xn-- prefix)."""
     if not hostname:
@@ -495,6 +506,10 @@ def detect_suspicious_hostname_patterns(hostname: str) -> list[str]:
     domain_root = domain.split(".")[0] if domain else ""
     if "-" in domain_root and any(kw in domain_root for kw in ("login", "secure", "verify", "bank", "account", "support", "update")):
         patterns.append("Security or action keyword combined with hyphen in domain name")
+
+    # Digit-heavy random-looking domain label (e.g. login849201.com, auth-928173.net)
+    if any(re.search(r"[a-z]", lbl) and len(re.findall(r"\d", lbl)) >= 4 for lbl in labels[:-1]):
+        patterns.append("Random or digit-heavy hostname label")
 
     return patterns
 
@@ -594,6 +609,8 @@ def analyze_url(url: str) -> dict[str, Any]:
     tunnel_host = detect_ephemeral_tunnel(hostname)
     shared_host = detect_shared_hosting(hostname)
     path_lure = detect_suspicious_path_lure(parsed.path)
+    nested_redirect = detect_nested_redirect_url(parsed.query, parsed.fragment)
+    non_standard_port = parsed.port not in (None, 80, 443)
     punycode = detect_punycode(hostname)
     at_symbol = detect_at_symbol(cleaned_url)
     encoded_info = analyze_encoded_characters(cleaned_url)
@@ -725,6 +742,22 @@ def analyze_url(url: str) -> dict[str, Any]:
             "suspicious_path_lure",
             "Suspicious login-kit or executable path",
             path_lure + ".",
+            "medium",
+        )
+
+    if nested_redirect:
+        add_risk(
+            "nested_redirect_url",
+            "Embedded redirect URL in query or fragment",
+            "The link embeds another http(s):// URL inside its parameters, a common open-redirect phishing technique.",
+            "high",
+        )
+
+    if non_standard_port:
+        add_risk(
+            "non_standard_port",
+            f"Unusual network port (:{parsed.port})",
+            f"Legitimate websites use default ports (80/443). Port :{parsed.port} is often used by custom phishing panels or test servers.",
             "medium",
         )
 

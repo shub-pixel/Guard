@@ -231,4 +231,29 @@ def test_ephemeral_tunnel_phishing_detection():
     assert clean_portfolio["risk_level"] == "LOW RISK"
 
 
+def test_joined_brands_homoglyphs_redirects_and_ports():
+    joined = analyze_url("https://paypalverify.com/account")
+    assert joined["risk_score"] >= 30
+    assert any(i["id"] == "brand_impersonation" for i in joined["detected_indicators"])
+
+    homoglyph = analyze_url("https://vvhatsapp-support.com")
+    assert any(i["id"] == "brand_impersonation" for i in homoglyph["detected_indicators"])
+
+    leetspeak = analyze_url("https://payp4l.com")
+    assert any(i["id"] == "brand_impersonation" for i in leetspeak["detected_indicators"])
+
+    redirect_url = analyze_url("https://example.com/out?next=https%3A%2F%2Fevil.xyz/login")
+    assert any(i["id"] == "nested_redirect_url" for i in redirect_url["detected_indicators"])
+    assert redirect_url["risk_score"] >= 30
+
+    weird_port = analyze_url("https://example.com:8443/signin")
+    assert any(i["id"] == "non_standard_port" for i in weird_port["detected_indicators"])
+
+    # Common word containing 'apple' must not false-positive as brand impersonation
+    clean_fruit = analyze_url("https://pineapple.com/recipes")
+    assert clean_fruit["risk_score"] == 0
+    assert clean_fruit["risk_level"] == "LOW RISK"
+
+
+
 

@@ -9,12 +9,23 @@ from urllib.parse import urlsplit, urlunsplit
 BRANDS: dict[str, set[str]] = {
     "virustotal": {"virustotal.com"},
     "paypal": {"paypal.com"},
-    "amazon": {"amazon.com", "amazon.in"},
-    "google": {"google.com", "google.co.in"},
-    "apple": {"apple.com"},
-    "microsoft": {"microsoft.com"},
-    "facebook": {"facebook.com"},
-    # Indian banks, payments, and public services
+    "amazon": {"amazon.com", "amazon.in", "amazon.co.uk", "amazonaws.com"},
+    "google": {"google.com", "google.co.in", "accounts.google.com", "mail.google.com"},
+    "apple": {"apple.com", "icloud.com"},
+    "microsoft": {"microsoft.com", "microsoftonline.com", "live.com", "outlook.com", "office.com"},
+    "facebook": {"facebook.com", "fb.com"},
+    "instagram": {"instagram.com"},
+    "whatsapp": {"whatsapp.com"},
+    "netflix": {"netflix.com"},
+    "linkedin": {"linkedin.com"},
+    "github": {"github.com", "github.io"},
+    "dropbox": {"dropbox.com"},
+    "coinbase": {"coinbase.com"},
+    "binance": {"binance.com"},
+    "metamask": {"metamask.io"},
+    "dhl": {"dhl.com"},
+    "fedex": {"fedex.com"},
+    # Indian banks, payments, commerce, and public services
     "sbi": {"sbi.co.in", "onlinesbi.sbi", "sbi.bank.in"},
     "hdfcbank": {"hdfcbank.com", "hdfcbank.in"},
     "icicibank": {"icicibank.com"},
@@ -35,13 +46,78 @@ BRANDS: dict[str, set[str]] = {
     "aadhaar": {"uidai.gov.in"},
     "epfindia": {"epfindia.gov.in"},
     "incometax": {"incometax.gov.in"},
+    "digilocker": {"digilocker.gov.in"},
+    "flipkart": {"flipkart.com"},
+    "zomato": {"zomato.com"},
+    "swiggy": {"swiggy.com"},
+    "indiapost": {"indiapost.gov.in"},
+    "delhivery": {"delhivery.com"},
+    "bluedart": {"bluedart.com"},
+    "zerodha": {"zerodha.com"},
+    "razorpay": {"razorpay.com"},
 }
+
+# Unambiguous brands safe to match even when joined without hyphens (e.g. paypalverify.com)
+SUBSTRING_BRANDS: frozenset[str] = frozenset(
+    {
+        "virustotal",
+        "paypal",
+        "amazon",
+        "google",
+        "microsoft",
+        "facebook",
+        "instagram",
+        "whatsapp",
+        "netflix",
+        "linkedin",
+        "dropbox",
+        "coinbase",
+        "binance",
+        "metamask",
+        "hdfcbank",
+        "icicibank",
+        "axisbank",
+        "pnbindia",
+        "bankofbaroda",
+        "canarabank",
+        "unionbank",
+        "indusind",
+        "yesbank",
+        "phonepe",
+        "bhimupi",
+        "aadhaar",
+        "epfindia",
+        "incometax",
+        "digilocker",
+        "flipkart",
+        "indiapost",
+        "delhivery",
+        "bluedart",
+        "zerodha",
+        "razorpay",
+    }
+)
 
 _NUMERIC = re.compile(r"^(0x[0-9a-f]+|\d+)(\.(0x[0-9a-f]+|\d+)){0,3}$", re.I)
 _SECRET = re.compile(
     r"([?&](?:token|key|password|pass|pwd|secret|session|otp|code|sig|auth)=)[^&#]*",
     re.I,
 )
+
+
+def _deobfuscate_homoglyphs(token: str) -> str:
+    """Normalize common leetspeak/character lookalikes used in spoofed domains."""
+    return (
+        token.replace("rn", "m")
+        .replace("vv", "w")
+        .replace("cl", "d")
+        .replace("0", "o")
+        .replace("1", "l")
+        .replace("3", "e")
+        .replace("4", "a")
+        .replace("5", "s")
+        .replace("7", "t")
+    )
 
 
 def normalize_url(url: str) -> tuple[str, set[str]]:
@@ -95,12 +171,19 @@ def one_typo(word: str, brand: str) -> bool:
 
 def impersonated_brand(hostname: str, domain: str) -> str | None:
     """Return the brand a hostname imitates, or None."""
-    if any(domain in official for official in BRANDS.values()):
+    if any(
+        domain in official or hostname in official
+        for official in BRANDS.values()
+    ):
         return None
     for token in re.split(r"[.-]", hostname.lower()):
-        look = token.replace("rn", "m").replace("0", "o").replace("1", "l")
+        if not token:
+            continue
+        look = _deobfuscate_homoglyphs(token)
         for brand in BRANDS:
-            if brand in (token, look) or one_typo(token, brand):
+            if brand in (token, look) or one_typo(token, brand) or one_typo(look, brand):
+                return brand
+            if brand in SUBSTRING_BRANDS and (brand in token or brand in look):
                 return brand
     return None
 
