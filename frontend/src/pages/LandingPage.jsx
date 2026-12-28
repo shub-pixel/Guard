@@ -56,9 +56,9 @@ const FEATURES = [
     icon: ShieldAlert,
   },
   {
-    title: 'SOC Analytics & History',
+    title: 'SMS, Email & UPI Scanning',
     description:
-      'Track historical scans in SQLite, filter by risk category, review past reports, and monitor scanning trends.',
+      'Inspect full SMS/email messages, QR payloads, and Indian UPI links with results in English, Hindi, or Marathi.',
     icon: BarChart3,
   },
   {
@@ -241,8 +241,8 @@ export default function LandingPage() {
               Built for Transparency &amp; Real-World Defense
             </h2>
           </div>
-          <Link to="/dashboard" className="btn-secondary self-start text-xs">
-            Open SOC Dashboard
+          <Link to="/scanner" className="btn-secondary self-start text-xs">
+            Open Full Scanner
             <ArrowRight className="h-3.5 w-3.5" />
           </Link>
         </div>
@@ -267,8 +267,8 @@ export default function LandingPage() {
             <div>
               <h2 className="text-xl font-bold text-white">Security Context &amp; Platform Metrics</h2>
               <p className="mt-1 text-xs text-slate-400">
-                Live scan telemetry is displayed on the Dashboard from your SQLite database. The
-                highlights below are illustrative educational context.
+                Highlights below provide illustrative educational context behind PhishGuard&apos;s
+                static heuristic checks.
               </p>
             </div>
             <span className="self-start rounded-full border border-amber-500/30 bg-amber-500/10 px-3 py-1 text-[11px] font-medium text-amber-300">

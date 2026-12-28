@@ -3,8 +3,6 @@ import { Link, NavLink } from 'react-router-dom';
 import {
   BookOpen,
   HelpCircle,
-  History,
-  LayoutDashboard,
   Menu,
   ScanSearch,
   Shield,
@@ -13,9 +11,7 @@ import {
 
 const NAV_ITEMS = [
   { to: '/', label: 'Home', icon: Shield, end: true },
-  { to: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
   { to: '/scanner', label: 'URL Scanner', icon: ScanSearch },
-  { to: '/history', label: 'Scan History', icon: History },
   { to: '/awareness', label: 'Awareness', icon: BookOpen },
   { to: '/quiz', label: 'Quiz', icon: HelpCircle },
 ];

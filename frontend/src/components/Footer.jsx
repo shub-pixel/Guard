@@ -26,17 +26,7 @@ export default function Footer() {
             <ul className="mt-3 space-y-2 text-sm text-slate-400">
               <li>
                 <Link to="/scanner" className="hover:text-blue-400">
-                  URL Scanner
-                </Link>
-              </li>
-              <li>
-                <Link to="/dashboard" className="hover:text-blue-400">
-                  Security Operations Dashboard
-                </Link>
-              </li>
-              <li>
-                <Link to="/history" className="hover:text-blue-400">
-                  Scan History Archive
+                  URL, Message &amp; UPI Scanner
                 </Link>
               </li>
               <li>
