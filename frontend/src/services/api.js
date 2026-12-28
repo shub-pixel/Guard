@@ -2,8 +2,10 @@ import axios from 'axios';
 
 const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL || '').trim().replace(/\/+$/, '');
 const API_KEY_STORAGE = 'phishguard_analyst_api_key';
+let inMemoryApiKey = '';
 
 export function getStoredApiKey() {
+  if (inMemoryApiKey) return inMemoryApiKey;
   try {
     return sessionStorage.getItem(API_KEY_STORAGE) || '';
   } catch {
@@ -12,9 +14,11 @@ export function getStoredApiKey() {
 }
 
 export function setStoredApiKey(key) {
+  const cleaned = (key || '').trim();
+  inMemoryApiKey = cleaned;
   try {
-    if (key && key.trim()) {
-      sessionStorage.setItem(API_KEY_STORAGE, key.trim());
+    if (cleaned) {
+      sessionStorage.setItem(API_KEY_STORAGE, cleaned);
     } else {
       sessionStorage.removeItem(API_KEY_STORAGE);
     }
@@ -24,6 +28,7 @@ export function setStoredApiKey(key) {
 }
 
 export function clearStoredApiKey() {
+  inMemoryApiKey = '';
   try {
     sessionStorage.removeItem(API_KEY_STORAGE);
   } catch {

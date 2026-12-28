@@ -12,7 +12,7 @@ from sqlalchemy import text
 from sqlalchemy.orm import Session
 
 from app.database import get_db, init_db
-from app.routes import auth, dashboard, history, scanner
+from app.routes import auth, scanner
 from app.schemas import HealthResponse
 
 APP_VERSION = "1.0.0"
@@ -27,7 +27,7 @@ def _get_cors_origins() -> list[str]:
     env_origins = os.getenv("PHISHGUARD_CORS_ORIGINS", "").strip()
     if not env_origins:
         return DEFAULT_CORS_ORIGINS
-    return [origin.strip() for origin in env_origins.split(",") if origin.strip()]
+    return [origin.strip().rstrip("/") for origin in env_origins.split(",") if origin.strip()]
 
 
 @asynccontextmanager
@@ -69,8 +69,6 @@ async def unhandled_exception_handler(_request: Request, _exc: Exception) -> JSO
 
 app.include_router(auth.router)
 app.include_router(scanner.router)
-app.include_router(history.router)
-app.include_router(dashboard.router)
 
 
 @app.get("/api/health", response_model=HealthResponse, tags=["Health"])

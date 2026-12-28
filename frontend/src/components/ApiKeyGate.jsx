@@ -1,30 +1,40 @@
 import { useState } from 'react';
-import { AlertCircle, KeyRound, Loader2, Lock } from 'lucide-react';
+import { AlertCircle, Eye, EyeOff, KeyRound, Loader2, Lock } from 'lucide-react';
 import { extractApiError, setStoredApiKey, verifyApiKey } from '../services/api';
+
+const IS_LOCALHOST =
+  typeof window !== 'undefined' &&
+  (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1');
 
 export default function ApiKeyGate({ onAuthenticated, title = 'Analyst Authentication Required' }) {
   const [apiKey, setApiKey] = useState('');
+  const [showKey, setShowKey] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
 
-  const handleSubmit = async (e) => {
-    e.preventDefault();
+  const submitKey = async (rawKey) => {
+    const cleaned = rawKey.trim();
     setError('');
-    if (!apiKey.trim()) {
+    if (!cleaned) {
       setError('Please enter the analyst API key.');
       return;
     }
 
     setLoading(true);
     try {
-      await verifyApiKey(apiKey.trim());
-      setStoredApiKey(apiKey.trim());
+      await verifyApiKey(cleaned);
+      setStoredApiKey(cleaned);
       onAuthenticated?.();
     } catch (err) {
       setError(extractApiError(err));
     } finally {
       setLoading(false);
     }
+  };
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    await submitKey(apiKey);
   };
 
   return (
@@ -50,15 +60,27 @@ export default function ApiKeyGate({ onAuthenticated, title = 'Analyst Authentic
             <KeyRound className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500" />
             <input
               id="analyst-api-key"
-              type="password"
+              type={showKey ? 'text' : 'password'}
               value={apiKey}
               onChange={(e) => {
                 setApiKey(e.target.value);
                 if (error) setError('');
               }}
-              placeholder="Enter PHISHGUARD_API_KEY (default local key: phishguard-dev-key)"
-              className="soc-input pl-10 font-mono"
+              placeholder={
+                IS_LOCALHOST
+                  ? 'Enter phishguard-dev-key (or your PHISHGUARD_API_KEY)'
+                  : 'Enter PHISHGUARD_API_KEY from your Render Environment tab'
+              }
+              className="soc-input pl-10 pr-10 font-mono"
             />
+            <button
+              type="button"
+              onClick={() => setShowKey((prev) => !prev)}
+              aria-label={showKey ? 'Hide API key' : 'Show API key'}
+              className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-200"
+            >
+              {showKey ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+            </button>
           </div>
         </div>
 
@@ -72,16 +94,32 @@ export default function ApiKeyGate({ onAuthenticated, title = 'Analyst Authentic
           </div>
         )}
 
-        <button type="submit" disabled={loading} className="btn-primary w-full text-sm">
-          {loading ? (
-            <>
-              <Loader2 className="h-4 w-4 animate-spin" />
-              Verifying Key...
-            </>
-          ) : (
-            'Unlock Protected Data'
+        <div className="flex flex-col gap-2 sm:flex-row">
+          <button type="submit" disabled={loading} className="btn-primary flex-1 text-sm">
+            {loading ? (
+              <>
+                <Loader2 className="h-4 w-4 animate-spin" />
+                Verifying Key...
+              </>
+            ) : (
+              'Unlock Protected Data'
+            )}
+          </button>
+
+          {IS_LOCALHOST && (
+            <button
+              type="button"
+              disabled={loading}
+              onClick={() => {
+                setApiKey('phishguard-dev-key');
+                submitKey('phishguard-dev-key');
+              }}
+              className="btn-secondary text-xs"
+            >
+              Use Local Dev Key
+            </button>
           )}
-        </button>
+        </div>
       </form>
     </div>
   );
