@@ -1,6 +1,6 @@
-# Guard — Intelligent Phishing URL Detection and Cybersecurity Awareness Platform
+# LinkSecure — Intelligent Phishing URL Detection and Cybersecurity Awareness Platform
 
-Guard is a full-stack cybersecurity web application built to help ordinary internet users inspect suspicious URLs, understand phishing indicators in plain language, and build practical cyber hygiene through interactive education.
+LinkSecure is a full-stack cybersecurity web application built to help ordinary internet users inspect suspicious URLs, understand phishing indicators in plain language, and build practical cyber hygiene through interactive education.
 
 ---
 
@@ -158,7 +158,7 @@ npm run build
 
 ## Limitations
 
-- **Static Heuristic Scope**: Guard inspects URL text patterns only. It does not check WHOIS domain age, live SSL certificates, page HTML, or external threat-intelligence blocklists.
+- **Static Heuristic Scope**: LinkSecure inspects URL text patterns only. It does not check WHOIS domain age, live SSL certificates, page HTML, or external threat-intelligence blocklists.
 - **No Guarantee from Low Scores**: A low-risk score (`0–29`) indicates no structural URL red flags were found; a clean-looking newly registered domain can still host phishing content.
 - **Local Single-User Storage**: Scan history is persisted in a local SQLite database (`backend/phishguard.db`) without user authentication.
 

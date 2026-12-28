@@ -1,8 +1,8 @@
-# Guard System Architecture
+# LinkSecure System Architecture
 
 ## 1. High-Level Overview
 
-Guard separates presentation, API orchestration, heuristic URL analysis, and persistence into clearly bounded modules:
+LinkSecure separates presentation, API orchestration, heuristic URL analysis, and persistence into clearly bounded modules:
 
 ```text
 React + Vite Frontend (localhost:5173)

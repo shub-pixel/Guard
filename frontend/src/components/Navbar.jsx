@@ -27,7 +27,7 @@ export default function Navbar() {
             <Shield className="h-5 w-5" />
           </div>
           <div>
-            <span className="text-lg font-bold tracking-tight text-white">Guard</span>
+            <span className="text-lg font-bold tracking-tight text-white">LinkSecure</span>
             <span className="hidden text-[11px] font-medium uppercase tracking-wider text-blue-400 sm:block">
               URL Threat Intelligence
             </span>

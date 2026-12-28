@@ -280,10 +280,10 @@ export const QUIZ_QUESTIONS = [
   },
   {
     id: 12,
-    question: 'If Guard gives a URL a LOW RISK score of 0/100, what does that mean?',
+    question: 'If LinkSecure gives a URL a LOW RISK score of 0/100, what does that mean?',
     options: [
       'The website is 100% guaranteed to be safe and trustworthy',
-      'Guard visited the webpage and verified its business license',
+      'LinkSecure visited the webpage and verified its business license',
       'No static URL-structure red flags were found, but you should still verify the sender and domain context',
       'The site is immune to malware',
     ],

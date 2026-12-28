@@ -11,7 +11,7 @@ export default function Footer() {
               <div className="flex h-8 w-8 items-center justify-center rounded-lg border border-blue-500/40 bg-blue-500/15 text-blue-400">
                 <Shield className="h-4 w-4" />
               </div>
-              <span className="text-base font-bold text-white">Guard</span>
+              <span className="text-base font-bold text-white">LinkSecure</span>
             </div>
             <p className="mt-3 max-w-sm text-sm leading-relaxed text-slate-400">
               An educational cybersecurity platform and static URL inspection tool built to help
@@ -52,13 +52,13 @@ export default function Footer() {
                 Zero-Fetch Static Inspection
               </div>
               Submitted URLs are never visited, crawled, resolved via DNS, or executed by
-              Guard. All scores reflect structural string heuristics only.
+              LinkSecure. All scores reflect structural string heuristics only.
             </div>
           </div>
         </div>
 
         <div className="mt-8 flex flex-col items-start justify-between gap-3 border-t border-slate-800/80 pt-6 text-xs text-slate-500 sm:flex-row sm:items-center">
-          <p>Guard — Intelligent Phishing URL Detection &amp; Cybersecurity Awareness Platform</p>
+          <p>LinkSecure — Intelligent Phishing URL Detection &amp; Cybersecurity Awareness Platform</p>
           <p>FastAPI + SQLite + React + Tailwind CSS</p>
         </div>
       </div>

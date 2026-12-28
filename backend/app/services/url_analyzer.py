@@ -21,7 +21,7 @@ EXCESSIVE_SUBDOMAIN_THRESHOLD = 3
 EXCESSIVE_ENCODING_THRESHOLD = 3
 
 LOW_RISK_DISCLAIMER = (
-    "A low-risk score does not guarantee that a URL is safe. Guard "
+    "A low-risk score does not guarantee that a URL is safe. LinkSecure "
     "performs static, string-based analysis only and cannot verify live website "
     "content, domain ownership, or current threat intelligence feeds."
 )
@@ -364,7 +364,7 @@ def detect_suspicious_hostname_patterns(hostname: str) -> list[str]:
 
 
 def classify_risk(score: int) -> str:
-    """Map a normalized 0-100 risk score to Guard's three risk tiers."""
+    """Map a normalized 0-100 risk score to LinkSecure's three risk tiers."""
     if score >= 60:
         return "HIGH RISK"
     if score >= 30:

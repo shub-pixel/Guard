@@ -309,7 +309,7 @@ export default function ScannerPage() {
                   setMessageText(e.target.value);
                   if (validationError) setValidationError('');
                 }}
-                placeholder="Paste the entire suspicious SMS or email here. Guard will extract and inspect every link inside it..."
+                placeholder="Paste the entire suspicious SMS or email here. LinkSecure will extract and inspect every link inside it..."
                 className="soc-input font-mono text-xs"
               />
               <div className="flex flex-wrap items-center justify-between gap-3">
