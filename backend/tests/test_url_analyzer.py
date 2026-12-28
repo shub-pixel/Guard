@@ -218,4 +218,17 @@ def test_ephemeral_tunnel_phishing_detection():
     assert ngrok_tunnel["risk_score"] >= 35
     assert ngrok_tunnel["risk_level"] == "MEDIUM RISK"
 
+    shared_phish = analyze_url("https://sbi-kyc.firebaseapp.com/login.html")
+    assert shared_phish["risk_score"] >= 60
+    assert shared_phish["risk_level"] == "HIGH RISK"
+
+    pages_phish = analyze_url("https://secure-account-verify.pages.dev/signin.php")
+    assert pages_phish["risk_score"] >= 30
+    assert pages_phish["risk_level"] in {"MEDIUM RISK", "HIGH RISK"}
+
+    # Clean portfolio on shared hosting remains LOW RISK
+    clean_portfolio = analyze_url("https://alice.github.io/portfolio")
+    assert clean_portfolio["risk_level"] == "LOW RISK"
+
+
 

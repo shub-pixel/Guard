@@ -29,6 +29,7 @@ LOW_RISK_DISCLAIMER = (
 URL_SHORTENERS: frozenset[str] = frozenset(
     {
         "bit.ly",
+        "bitly.com",
         "tinyurl.com",
         "t.co",
         "goo.gl",
@@ -50,6 +51,12 @@ URL_SHORTENERS: frozenset[str] = frozenset(
         "tr.im",
         "short.io",
         "t.ly",
+        "clck.ru",
+        "kutt.it",
+        "dub.sh",
+        "dub.co",
+        "ln.run",
+        "qr.ae",
     }
 )
 
@@ -119,12 +126,26 @@ HIGH_ABUSE_TLDS: frozenset[str] = frozenset(
         "buzz",
         "icu",
         "cam",
+        "cfd",
+        "sbs",
+        "cyou",
+        "pw",
+        "rest",
+        "monster",
+        "quest",
+        "vip",
+        "loan",
+        "men",
+        "win",
+        "bid",
+        "xin",
     }
 )
 
 EPHEMERAL_TUNNEL_DOMAINS: frozenset[str] = frozenset(
     {
         "trycloudflare.com",
+        "cfargotunnel.com",
         "ngrok.io",
         "ngrok.app",
         "ngrok-free.app",
@@ -138,12 +159,56 @@ EPHEMERAL_TUNNEL_DOMAINS: frozenset[str] = frozenset(
         "pinggy.io",
         "pagekite.me",
         "bore.pub",
+        "tunnelmole.net",
+        "telebit.io",
+        "devtunnels.ms",
         "duckdns.org",
         "ddns.net",
         "no-ip.org",
         "no-ip.biz",
         "zapto.org",
         "hopto.org",
+        "sytes.net",
+        "bounceme.net",
+        "dynu.net",
+        "freedns.afraid.org",
+    }
+)
+
+SHARED_HOSTING_DOMAINS: frozenset[str] = frozenset(
+    {
+        "pages.dev",
+        "workers.dev",
+        "r2.dev",
+        "web.app",
+        "firebaseapp.com",
+        "netlify.app",
+        "vercel.app",
+        "onrender.com",
+        "herokuapp.com",
+        "glitch.me",
+        "repl.co",
+        "replit.app",
+        "github.io",
+        "gitlab.io",
+        "surge.sh",
+        "000webhostapp.com",
+        "infinityfreeapp.com",
+        "epizy.com",
+        "rf.gd",
+        "weebly.com",
+        "weeblysite.com",
+        "wixsite.com",
+        "blogspot.com",
+        "sites.google.com",
+        "godaddysites.com",
+        "carrd.co",
+        "notion.site",
+        "webflow.io",
+        "azurewebsites.net",
+        "s3.amazonaws.com",
+        "storage.googleapis.com",
+        "blob.core.windows.net",
     }
 )
 
@@ -164,6 +229,8 @@ WEIGHTS: dict[str, int] = {
     "unicode_host": 20,
     "obfuscated_ip": 20,
     "ephemeral_tunnel_host": 35,
+    "shared_hosting_domain": 20,
+    "suspicious_path_lure": 10,
 }
 
 _HEX_ENCODING_RE = re.compile(r"%[0-9a-fA-F]{2}")
@@ -341,7 +408,41 @@ def detect_ephemeral_tunnel(hostname: str) -> bool:
         return False
     lowered = hostname.lower()
     domain = extract_domain(lowered)
-    return lowered in EPHEMERAL_TUNNEL_DOMAINS or domain in EPHEMERAL_TUNNEL_DOMAINS
+    return (
+        lowered in EPHEMERAL_TUNNEL_DOMAINS
+        or domain in EPHEMERAL_TUNNEL_DOMAINS
+        or any(lowered.endswith("." + item) for item in EPHEMERAL_TUNNEL_DOMAINS)
+    )
+
+
+def detect_shared_hosting(hostname: str) -> bool:
+    """Return True if the hostname is a free/shared hosting or site-builder subdomain."""
+    if not hostname or is_ip_address(hostname):
+        return False
+    lowered = hostname.lower()
+    domain = extract_domain(lowered)
+    return (
+        lowered in SHARED_HOSTING_DOMAINS
+        or domain in SHARED_HOSTING_DOMAINS
+        or any(lowered.endswith("." + item) for item in SHARED_HOSTING_DOMAINS)
+    )
+
+
+_STATIC_PHISH_PATH_RE = re.compile(
+    r"/(?:login|signin|sign-in|verify|verification|auth|account|update|confirm|webscr|secure)[^/]*\.(?:html?|php|asp|aspx)$",
+    re.I,
+)
+_EXECUTABLE_LURE_RE = re.compile(r"\.(?:apk|exe|scr|msi|bat|cmd|ps1|vbs|hta)$", re.I)
+
+
+def detect_suspicious_path_lure(path: str) -> str | None:
+    """Detect static phishing-kit HTML/PHP login filenames or executable payload paths."""
+    lowered = (path or "").lower()
+    if _EXECUTABLE_LURE_RE.search(lowered):
+        return "Executable or mobile installer file extension in URL path"
+    if _STATIC_PHISH_PATH_RE.search(lowered):
+        return "Static credential-style filename (e.g. login.html / verify.php) in URL path"
+    return None
 
 
 def detect_punycode(hostname: str) -> bool:
@@ -491,6 +592,8 @@ def analyze_url(url: str) -> dict[str, Any]:
     subdomain_num = count_subdomains(hostname)
     shortener = detect_url_shortener(hostname)
     tunnel_host = detect_ephemeral_tunnel(hostname)
+    shared_host = detect_shared_hosting(hostname)
+    path_lure = detect_suspicious_path_lure(parsed.path)
     punycode = detect_punycode(hostname)
     at_symbol = detect_at_symbol(cleaned_url)
     encoded_info = analyze_encoded_characters(cleaned_url)
@@ -607,6 +710,22 @@ def analyze_url(url: str) -> dict[str, Any]:
             "Temporary tunnel or dynamic DNS host",
             f"'{domain}' is an ephemeral tunnel or dynamic DNS domain commonly abused to host disposable phishing login pages with free HTTPS.",
             "high",
+        )
+
+    if shared_host and not tunnel_host:
+        add_risk(
+            "shared_hosting_domain",
+            "Public shared-hosting or site-builder platform",
+            f"'{hostname}' runs on a free/shared hosting platform where anyone can publish custom pages under a valid HTTPS certificate. Verify who owns this specific page.",
+            "medium",
+        )
+
+    if path_lure:
+        add_risk(
+            "suspicious_path_lure",
+            "Suspicious login-kit or executable path",
+            path_lure + ".",
+            "medium",
         )
 
     if punycode:

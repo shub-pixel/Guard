@@ -39,10 +39,12 @@ Each independent indicator category is evaluated once and weighted:
 | Unicode / non-ASCII hostname | +20 |
 | Obfuscated IP (hex / octal / dword) | +20 |
 | `@` symbol in URL | +20 |
+| Shared-hosting / site-builder platform | +20 |
 | Excessive subdomains (`>= 3`) | +15 |
 | Unencrypted HTTP scheme | +10 |
 | Excessive URL length (`> 75` chars) | +10 |
 | Suspicious phishing keywords | +10 |
+| Suspicious login-kit / executable path | +10 |
 | Known URL shortener | +10 |
 | Heavy percent-encoding (`>= 3` `%XX`) | +10 |
 | Suspicious hostname patterns | +10 |
