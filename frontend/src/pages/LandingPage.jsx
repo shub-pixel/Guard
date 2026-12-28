@@ -23,7 +23,7 @@ const HOW_IT_WORKS = [
     step: '01',
     title: 'Submit Any Suspicious Link',
     description:
-      'Paste an unfamiliar HTTP or HTTPS URL from an email, SMS, or message into the PhishGuard scanner.',
+      'Paste an unfamiliar HTTP or HTTPS URL from an email, SMS, or message into the Guard scanner.',
     icon: FileSearch,
   },
   {
@@ -46,7 +46,7 @@ const FEATURES = [
   {
     title: 'Zero-Fetch SSRF-Safe Analysis',
     description:
-      'PhishGuard never opens, resolves, or downloads submitted URLs—protecting both users and servers from malicious payloads.',
+      'Guard never opens, resolves, or downloads submitted URLs—protecting both users and servers from malicious payloads.',
     icon: Lock,
   },
   {
@@ -83,7 +83,7 @@ const ILLUSTRATIVE_STATS = [
   {
     value: '0 Requests',
     label: 'External connections to target URLs',
-    note: 'Guaranteed zero-fetch design: PhishGuard never visits or resolves scanned links.',
+    note: 'Guaranteed zero-fetch design: Guard never visits or resolves scanned links.',
   },
 ];
 
@@ -210,7 +210,7 @@ export default function LandingPage() {
             Workflow
           </p>
           <h2 className="mt-2 text-2xl font-bold text-white sm:text-3xl">
-            How PhishGuard Analyzes Links Safely
+            How Guard Analyzes Links Safely
           </h2>
         </div>
 
@@ -267,7 +267,7 @@ export default function LandingPage() {
             <div>
               <h2 className="text-xl font-bold text-white">Security Context &amp; Platform Metrics</h2>
               <p className="mt-1 text-xs text-slate-400">
-                Highlights below provide illustrative educational context behind PhishGuard&apos;s
+                Highlights below provide illustrative educational context behind Guard&apos;s
                 static heuristic checks.
               </p>
             </div>

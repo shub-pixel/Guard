@@ -109,7 +109,7 @@ export function extractApiError(err) {
     return 'Request timed out while waiting for the backend server to wake up. Please try again.';
   }
   if (err?.code === 'ERR_NETWORK') {
-    return 'Unable to reach the PhishGuard backend API. Check that the backend is running and CORS allows this site.';
+    return 'Unable to reach the Guard backend API. Check that the backend is running and CORS allows this site.';
   }
   return status
     ? `Request failed with HTTP ${status}.`

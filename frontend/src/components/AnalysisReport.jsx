@@ -64,7 +64,7 @@ export default function AnalysisReport({ report }) {
 
   const handleCopyReport = async () => {
     const lines = [
-      '=== PhishGuard Security Analysis Report ===',
+      '=== Guard Security Analysis Report ===',
       `URL: ${report.original_url}`,
       `Hostname: ${report.hostname}`,
       `Domain: ${report.domain}`,
@@ -211,7 +211,7 @@ export default function AnalysisReport({ report }) {
               External Lookup Notice — VirusTotal
             </p>
             <p className="mt-1 leading-relaxed text-slate-300">
-              Regular PhishGuard scans run 100% locally and never contact external servers. If you
+              Regular Guard scans run 100% locally and never contact external servers. If you
               proceed, this URL will be sent to VirusTotal&apos;s external API.
             </p>
             <div className="mt-3 flex flex-wrap items-center gap-2">

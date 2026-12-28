@@ -1,8 +1,8 @@
-# PhishGuard System Architecture
+# Guard System Architecture
 
 ## 1. High-Level Overview
 
-PhishGuard separates presentation, API orchestration, heuristic URL analysis, and persistence into clearly bounded modules:
+Guard separates presentation, API orchestration, heuristic URL analysis, and persistence into clearly bounded modules:
 
 ```text
 React + Vite Frontend (localhost:5173)

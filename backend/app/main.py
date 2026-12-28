@@ -38,10 +38,10 @@ async def lifespan(_app: FastAPI):
 
 
 app = FastAPI(
-    title="PhishGuard API",
+    title="Guard API",
     description=(
         "Static phishing URL heuristic detection and cybersecurity awareness API. "
-        "PhishGuard never fetches, resolves, or visits submitted URLs."
+        "Guard never fetches, resolves, or visits submitted URLs."
     ),
     version=APP_VERSION,
     docs_url="/docs",
@@ -82,7 +82,7 @@ def health_check(db: Session = Depends(get_db)) -> dict:
 
     return {
         "status": "ok" if db_status == "connected" else "degraded",
-        "service": "PhishGuard API",
+        "service": "Guard API",
         "version": APP_VERSION,
         "database": db_status,
     }

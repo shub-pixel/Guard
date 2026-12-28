@@ -280,10 +280,10 @@ export const QUIZ_QUESTIONS = [
   },
   {
     id: 12,
-    question: 'If PhishGuard gives a URL a LOW RISK score of 0/100, what does that mean?',
+    question: 'If Guard gives a URL a LOW RISK score of 0/100, what does that mean?',
     options: [
       'The website is 100% guaranteed to be safe and trustworthy',
-      'PhishGuard visited the webpage and verified its business license',
+      'Guard visited the webpage and verified its business license',
       'No static URL-structure red flags were found, but you should still verify the sender and domain context',
       'The site is immune to malware',
     ],
