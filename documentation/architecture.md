@@ -31,8 +31,13 @@ Each independent indicator category is evaluated once and weighted:
 
 | Indicator | Weight |
 |---|---|
+| Ephemeral tunnel / dynamic DNS host | +35 |
+| Brand impersonation / typosquatting | +30 |
+| Backslash (`\`) destination trick | +30 |
 | Raw IP address as hostname | +25 |
 | Punycode (`xn--`) hostname | +20 |
+| Unicode / non-ASCII hostname | +20 |
+| Obfuscated IP (hex / octal / dword) | +20 |
 | `@` symbol in URL | +20 |
 | Excessive subdomains (`>= 3`) | +15 |
 | Unencrypted HTTP scheme | +10 |

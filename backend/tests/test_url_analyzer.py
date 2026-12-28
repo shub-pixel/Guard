@@ -207,3 +207,15 @@ def test_hardening_backslash_typosquatting_and_indian_brands():
     assert official_sbi["risk_score"] == 0
     assert official_sbi["risk_level"] == "LOW RISK"
 
+
+def test_ephemeral_tunnel_phishing_detection():
+    cf_tunnel = analyze_url("https://relates-limited-glance-warning.trycloudflare.com/login.html")
+    assert cf_tunnel["risk_score"] >= 60
+    assert cf_tunnel["risk_level"] == "HIGH RISK"
+    assert any(i["id"] == "ephemeral_tunnel_host" for i in cf_tunnel["detected_indicators"])
+
+    ngrok_tunnel = analyze_url("https://demo.ngrok-free.app/")
+    assert ngrok_tunnel["risk_score"] >= 35
+    assert ngrok_tunnel["risk_level"] == "MEDIUM RISK"
+
+

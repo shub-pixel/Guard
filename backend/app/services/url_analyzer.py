@@ -122,6 +122,31 @@ HIGH_ABUSE_TLDS: frozenset[str] = frozenset(
     }
 )
 
+EPHEMERAL_TUNNEL_DOMAINS: frozenset[str] = frozenset(
+    {
+        "trycloudflare.com",
+        "ngrok.io",
+        "ngrok.app",
+        "ngrok-free.app",
+        "ngrok-free.dev",
+        "loca.lt",
+        "localtunnel.me",
+        "serveo.net",
+        "lhr.life",
+        "localhost.run",
+        "pinggy.link",
+        "pinggy.io",
+        "pagekite.me",
+        "bore.pub",
+        "duckdns.org",
+        "ddns.net",
+        "no-ip.org",
+        "no-ip.biz",
+        "zapto.org",
+        "hopto.org",
+    }
+)
+
 WEIGHTS: dict[str, int] = {
     "http_usage": 10,
     "ip_hostname": 25,
@@ -138,6 +163,7 @@ WEIGHTS: dict[str, int] = {
     "backslash": 30,
     "unicode_host": 20,
     "obfuscated_ip": 20,
+    "ephemeral_tunnel_host": 35,
 }
 
 _HEX_ENCODING_RE = re.compile(r"%[0-9a-fA-F]{2}")
@@ -309,6 +335,15 @@ def detect_url_shortener(hostname: str) -> bool:
     return lowered in URL_SHORTENERS or domain in URL_SHORTENERS
 
 
+def detect_ephemeral_tunnel(hostname: str) -> bool:
+    """Return True if the hostname uses a temporary tunnel or free dynamic DNS service."""
+    if not hostname or is_ip_address(hostname):
+        return False
+    lowered = hostname.lower()
+    domain = extract_domain(lowered)
+    return lowered in EPHEMERAL_TUNNEL_DOMAINS or domain in EPHEMERAL_TUNNEL_DOMAINS
+
+
 def detect_punycode(hostname: str) -> bool:
     """Return True if any hostname label uses IDN Punycode (xn-- prefix)."""
     if not hostname:
@@ -381,6 +416,7 @@ def _build_recommendations(
     has_at: bool,
     keywords: list[str],
     subdomain_num: int,
+    is_tunnel: bool = False,
 ) -> list[str]:
     """Generate clear, actionable user guidance tailored to detected indicators."""
     recommendations: list[str] = []
@@ -408,6 +444,10 @@ def _build_recommendations(
     if is_shortener:
         recommendations.append(
             "URL shorteners hide the final destination. Confirm who shared the link or preview it in a safe link expander before clicking."
+        )
+    if is_tunnel:
+        recommendations.append(
+            "Temporary tunnel and dynamic DNS domains (such as trycloudflare.com or ngrok) expose private servers directly and are frequently used for disposable phishing pages. Never sign in on unsolicited tunnel links."
         )
     if has_punycode:
         recommendations.append(
@@ -450,6 +490,7 @@ def analyze_url(url: str) -> dict[str, Any]:
     symbols = detect_suspicious_symbols(cleaned_url)
     subdomain_num = count_subdomains(hostname)
     shortener = detect_url_shortener(hostname)
+    tunnel_host = detect_ephemeral_tunnel(hostname)
     punycode = detect_punycode(hostname)
     at_symbol = detect_at_symbol(cleaned_url)
     encoded_info = analyze_encoded_characters(cleaned_url)
@@ -560,6 +601,14 @@ def analyze_url(url: str) -> dict[str, Any]:
             "medium",
         )
 
+    if tunnel_host:
+        add_risk(
+            "ephemeral_tunnel_host",
+            "Temporary tunnel or dynamic DNS host",
+            f"'{domain}' is an ephemeral tunnel or dynamic DNS domain commonly abused to host disposable phishing login pages with free HTTPS.",
+            "high",
+        )
+
     if punycode:
         add_risk(
             "punycode_hostname",
@@ -644,6 +693,7 @@ def analyze_url(url: str) -> dict[str, Any]:
         has_at=at_symbol,
         keywords=keywords,
         subdomain_num=subdomain_num,
+        is_tunnel=tunnel_host,
     )
 
     return {
